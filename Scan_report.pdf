@@ -1,0 +1,67 @@
+
+                        
+
+
+* Scan Date: June 27, 2026
+* Target System: localhost (127.0.0.1)
+* Commands Used: 
+  - nmap localhost
+  - nmap -sV localhost
+  - nmap -O localhost
+
+--------------------------------------------------------------------------------
+1. EXECUTIVE SUMMARY & OS DETECTION (Part B & D)
+--------------------------------------------------------------------------------
+An authorized internal reconnaissance scan was successfully executed against the local host environment to evaluate its immediate network attack surface. 
+
+* Host Status: Up (0.00016s latency)
+* Total Open Ports Identified: 2
+* Operating System Identified: Microsoft Windows 10 (Builds 1809 - 21H2)
+
+Why OS Detection is Useful in Penetration Testing:
+Operating system fingerprinting is a critical component of reconnaissance. Identifying the target operating system allows a security tester to drastically narrow down potential vectors, mapping discovered services to vulnerabilities specific to that exact OS architecture and kernel version. This saves time and ensures exploit payloads match the targeted environment accurately.
+
+--------------------------------------------------------------------------------
+2. ENUMERATED SERVICES DATA (Part C)
+--------------------------------------------------------------------------------
+The active service version scan (-sV) revealed the following localized network endpoints:
+
++-------------+--------------+---------------------+--------+
+| Port Number | Service Name | Version Detected    | Status |
++-------------+--------------+---------------------+--------+
+| 135/tcp     | msrpc        | Microsoft Windows   | Open   |
+|             |              | RPC                 |        |
++-------------+--------------+---------------------+--------+
+| 445/tcp     | microsoft-ds | Microsoft Windows   | Open   |
+|             |              | SMB                 |        |
++-------------+--------------+---------------------+--------+
+
+--------------------------------------------------------------------------------
+3. SCAN ANALYSIS (Part F)
+--------------------------------------------------------------------------------
+* Which services are currently running?
+  Based on the network scanning output, there are two core infrastructure services currently running on the local loopback interface: Microsoft Windows Remote Procedure Call (msrpc) on port 135, and Microsoft Directory Services / Server Message Block (microsoft-ds) on port 445.
+
+* Are all open ports necessary?
+  No, they may not be strictly necessary depending on the system's operational context. While these services handle native Windows networking, file sharing, and remote execution patterns locally, they should be tightly restricted or closed if this machine functions as an isolated asset that does not actively share files or coordinate with a local Windows Domain Controller.
+
+* Which services could become security risks if misconfigured?
+  Port 445 (SMB) poses the highest potential security risk if it is misconfigured or left unpatched. Historically, SMB has been the primary delivery mechanism for devastating network exploits (such as EternalBlue and Wannacry). If access controls are loose or null sessions are permitted, it opens up the network to immediate data exposure and unauthorized lateral movement.
+
+* Which port would you disable if it wasn't required?
+  I would disable or block Port 445 (SMB) via the local host firewall rules if file and print sharing capabilities are not actively required by the system user. Closing it removes a massive, high-profile attack vector entirely.
+
+--------------------------------------------------------------------------------
+4. OBSERVATIONS & RECOMMENDATIONS (Part G)
+--------------------------------------------------------------------------------
+* Observation 1: The host is actively listening on Port 445, creating a direct exposure point to native Windows networking vulnerabilities if exposed to untrusted local networks.
+* Observation 2: Local loopback testing shows rapid response times, confirming that Nmap correctly fingerprinted the localized Windows environment components safely.
+
+* Recommendation 1: Configure the Windows Advanced Firewall to completely block incoming connections on ports 135 and 445 from any public network profiles.
+* Recommendation 2: Ensure regular system updates are actively applied to keep the underlying Windows SMB and RPC binaries patched against known remote code execution bugs.
+
+--------------------------------------------------------------------------------
+5. CONCLUSION
+--------------------------------------------------------------------------------
+Throughout this scanning and enumeration phase, I learned that network intelligence forms the bedrock of any comprehensive security assessment. Discovering an active target’s open ports and footprinting its exact software versions allows an engineer to map out its technical attack surface systematically. Running tools like Nmap highlighted the subtle differences between simple port detection and granular service version fingerprinting. I realized that leaving unmonitored ports open—such as development web servers or unencrypted communication protocols—creates unintended entry points that malicious actors can easily exploit. Ultimately, this exercise underscores that proactive scanning is vital for reinforcing defensive postures, allowing administrators to patch vulnerabilities and close unnecessary pathways before unauthorized entry can occur.
+================================================================================
